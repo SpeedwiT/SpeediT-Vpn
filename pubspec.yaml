@@ -1,7 +1,7 @@
-name: v2hype
-description: V2hype — a fast, secure, multi-protocol VPN client for Android and Windows.
+name: kara
+description: KARA SuperApp - VPN, Classifieds, Stay Booking, Wallet, AI Support
 publish_to: "none"
-version: 1.0.0+15
+version: 2.0.0+1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -10,16 +10,41 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_v2ray: 2.0.0         # Xray core — full-VPN (TUN) + proxy-only mode + ping.
-  shared_preferences: ^2.2.3   # local persistence (servers, subs, settings)
-  http: ^1.2.1                 # fetch subscription contents
-  mobile_scanner: ^5.2.3       # QR import
-  url_launcher: ^6.3.0         # open Telegram channel
-  package_info_plus: ^8.0.2    # app version in About
-  provider: ^6.1.2             # state management
-  permission_handler: ^11.3.1  # runtime notification permission (keeps the VPN FGS alive)
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.19.0
+
+  # Core
+  provider: ^6.1.2
+  shared_preferences: ^2.2.3
+  http: ^1.2.1
+  path_provider: ^2.1.3
+
+  # VPN engine (kept from SpeediT)
+  flutter_v2ray: 2.0.0
+  mobile_scanner: ^5.2.3
+  permission_handler: ^11.3.1
+  installed_apps: ^2.2.1
+  qr_flutter: ^4.1.0
+
+  # UI
+  url_launcher: ^6.3.0
+  package_info_plus: ^8.0.2
   cupertino_icons: ^1.0.8
-  installed_apps: ^2.2.1       # list installed apps for per-app split tunnel (Android only)
+  flutter_animate: ^4.5.0
+  smooth_page_indicator: ^1.1.0
+  cached_network_image: ^3.3.1
+  image_picker: ^1.1.2
+  photo_view: ^0.15.0
+  video_player: ^2.9.1
+  pin_code_fields: ^8.0.1
+  shimmer: ^3.0.0
+
+  # Auth & payments
+  google_sign_in: ^6.2.1
+
+  # Jalali calendar
+  shamsi_date: ^1.0.4
 
 dev_dependencies:
   flutter_lints: ^4.0.0
@@ -28,7 +53,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   image_path: "assets/icon/icon.png"
-  adaptive_icon_background: "#111111"
+  adaptive_icon_background: "#0F141C"
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
   min_sdk_android: 24
 

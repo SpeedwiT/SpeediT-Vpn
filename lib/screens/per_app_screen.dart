@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:installed_apps/app_info.dart';
+
 import 'package:installed_apps/installed_apps.dart';
 import 'package:provider/provider.dart';
 import '../l10n/strings.dart';
@@ -38,7 +38,7 @@ class _PerAppScreenState extends State<PerAppScreen> {
       excludeSystemApps: true,
       detectPlatformType: false,
     );
-    apps.sort((a, b) => (a.name ?? '').compareTo(b.name ?? ''));
+    apps.sort((a, b) => a.name.compareTo(b.name));
     if (mounted) setState(() { _apps = apps; _loading = false; });
   }
 
@@ -47,8 +47,8 @@ class _PerAppScreenState extends State<PerAppScreen> {
     final q = _search.toLowerCase();
     return _apps
         .where((a) =>
-            (a.name ?? '').toLowerCase().contains(q) ||
-            (a.packageName ?? '').toLowerCase().contains(q))
+            a.name.toLowerCase().contains(q) ||
+            a.packageName.toLowerCase().contains(q))
         .toList();
   }
 
@@ -120,10 +120,10 @@ class _PerAppScreenState extends State<PerAppScreen> {
                         itemCount: filtered.length,
                         itemBuilder: (context, i) {
                           final app = filtered[i];
-                          final pkg = app.packageName ?? '';
+                          final pkg = app.packageName;
                           final checked = _selected.contains(pkg);
                           return _AppTile(
-                            name: app.name ?? pkg,
+                            name: app.name,
                             pkg: pkg,
                             icon: app.icon,
                             checked: checked,

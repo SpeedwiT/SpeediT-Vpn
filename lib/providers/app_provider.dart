@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/api/kara_api_client.dart';
+
+class AppProvider extends ChangeNotifier {
+  static const _keyTheme = 'theme_dark';
+  static const _keyToken = 'auth_token';
+  static const _keyPhone = 'auth_phone';
+  static const _keyBaseUrl = 'api_base_url';
+  static const _keyBaseUrlAsked = 'api_base_url_asked';
+  // The app is sold to customers who each run their own server, so the API address is not
+  // fixed at build time: the app asks for it on the first run (the installer prints it).
+  static const _defaultBaseUrl = '';
+
+  late SharedPreferences _prefs;
+  late KaraApiClient api;
+
+  bool _isDark = true;
+  String? _token;
+  String? _phone;
+  int _tabIndex = 0;
+
+  int get tabIndex => _tabIndex;
+  bool get isDark => _isDark;
+  bool get isLoggedIn => _token != null && _token!.isNotEmpty;
+  String? get phone => _phone;
+  String? get token => _token;
+  String get baseUrl => _prefs.getString(_keyBaseUrl) ?? _defaultBaseUrl;
+
+  /// True until the customer has entered their server address once.
+  bool get needsServerAddress =>
+      (_prefs.getString(_keyBaseUrl) ?? '').isEmpty &&
+      !(_prefs.getBool(_keyBaseUrlAsked) ?? false);
+
+  /// Normalises what the customer typed: a missing scheme becomes https, and a trailing
+  /// slash is removed (the API paths already start with `/api`).
+  static String normalizeBaseUrl(String raw) {
+    var url = raw.trim();
+    if (url.isEmpty) return '';
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://$url';
+    }
+    while (url.endsWith('/')) {
+      url = url.substring(0, url.length - 1);
+    }
+    return url;
+  }
+
+  Future<void> init() async {
+    _prefs = await SharedPreferences.getInstance();
+    _isDark = _prefs.getBool(_keyTheme) ?? true;
+    _token = _prefs.getString(_keyToken);
+    _phone = _prefs.getString(_keyPhone);
+    final baseUrl = _prefs.getString(_keyBaseUrl) ?? _defaultBaseUrl;
+    api = KaraApiClient(baseUrl: baseUrl);
+    if (_token != null) api.token = _token;
+  }
+
+  void goTab(int index) {
+    if (_tabIndex != index) {
+      _tabIndex = index;
+      notifyListeners();
+    }
+  }
+
+  void toggleTheme() {
+    _isDark = !_isDark;
+    _prefs.setBool(_keyTheme, _isDark);
+    notifyListeners();
+  }
+
+  Future<void> setToken(String token, String phone) async {
+    _token = token;
+    _phone = phone;
+    api.token = token;
+    await _prefs.setString(_keyToken, token);
+    await _prefs.setString(_keyPhone, phone);
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    _token = null;
+    _phone = null;
+    api.token = null;
+    await _prefs.remove(_keyToken);
+    await _prefs.remove(_keyPhone);
+    notifyListeners();
+  }
+
+  Future<void> setBaseUrl(String url) async {
+    final normalized = normalizeBaseUrl(url);
+    await _prefs.setString(_keyBaseUrl, normalized);
+    await _prefs.setBool(_keyBaseUrlAsked, true);
+    api = KaraApiClient(baseUrl: normalized);
+    if (_token != null) api.token = _token;
+    notifyListeners();
+  }
+}
