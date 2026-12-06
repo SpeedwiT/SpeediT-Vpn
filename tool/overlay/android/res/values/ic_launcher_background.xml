@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The brand orange behind the adaptive launcher icon. -->
-<resources>
-    <color name="ic_launcher_background">#FF6B00</color>
-</resources>

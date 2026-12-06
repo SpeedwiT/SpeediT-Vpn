@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The brand orange behind the adaptive launcher icon.
+
+     It lives in colors.xml, not in a file of its own: `flutter_launcher_icons` writes
+     the very same `ic_launcher_background` colour into values/colors.xml, and two
+     files declaring the same resource name fail the Android resource merger with
+     "Duplicate resources". Keeping both in one file means the plugin updates ours
+     in place instead of colliding with it. -->
+<resources>
+    <color name="ic_launcher_background">#FF6B00</color>
+</resources>
