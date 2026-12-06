@@ -8,6 +8,7 @@ import '../../providers/app_provider.dart';
 import '../../services/api/kara_api_client.dart';
 import '../../theme/kara/kara_colors.dart';
 import '../../widgets/kara_kit.dart';
+import '../../widgets/kara_update_banner.dart';
 import '../shop/my_shop_screen.dart';
 import 'kara_sms_panel.dart';
 
@@ -452,6 +453,9 @@ class _StatsTabState extends State<_StatsTab> {
     }
     final s = _stats ?? {};
     final tiles = <Widget>[
+      const KaraUpdateBanner(
+        subtitle: 'نسخه جدید کارا برای مشتری‌ها منتشر شد. با دکمه کنارش فایل APK را بگیرید و برایشان بفرستید.',
+      ),
       KaraStatTile(
         label: 'کل کاربران',
         value: '${s['users'] ?? 0}',

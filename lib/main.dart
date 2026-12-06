@@ -105,10 +105,16 @@ class _KaraRootShellState extends State<KaraRootShell> {
     ProfileScreen(),
   ];
 
+  /// The tabs that a guest can open. The rest need an account, so they send the
+  /// visitor to the sign-in screen when they are tapped.
+  static const _guestTabs = {0, 3};
+
   @override
   Widget build(BuildContext context) {
     final c = KaraColors.of(context);
-    final index = context.watch<AppProvider>().tabIndex;
+    final app = context.watch<AppProvider>();
+    final index = app.tabIndex;
+    final isGuest = app.isGuest;
     return Scaffold(
       body: IndexedStack(
         index: index,
@@ -120,8 +126,13 @@ class _KaraRootShellState extends State<KaraRootShell> {
         ),
         child: NavigationBar(
           selectedIndex: index,
-          onDestinationSelected: (i) =>
-              context.read<AppProvider>().goTab(i),
+          onDestinationSelected: (i) {
+            if (isGuest && !_guestTabs.contains(i)) {
+              _askToSignIn();
+              return;
+            }
+            context.read<AppProvider>().goTab(i);
+          },
           destinations: _tabs
               .map((t) => NavigationDestination(
                     icon: Icon(t.icon),
@@ -132,6 +143,17 @@ class _KaraRootShellState extends State<KaraRootShell> {
         ),
       ),
     );
+  }
+
+  Future<void> _askToSignIn() async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('برای استفاده از این بخش باید وارد حساب خود شوید.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    await Navigator.of(context).pushNamed('/login');
   }
 }
 

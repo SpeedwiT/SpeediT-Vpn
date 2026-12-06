@@ -6,6 +6,7 @@ class AppProvider extends ChangeNotifier {
   static const _keyTheme = 'theme_dark';
   static const _keyToken = 'auth_token';
   static const _keyPhone = 'auth_phone';
+  static const _keyGuest = 'auth_guest';
   static const _keyBaseUrl = 'api_base_url';
   static const _keyBaseUrlAsked = 'api_base_url_asked';
   // The app is sold to customers who each run their own server, so the API address is not
@@ -18,11 +19,16 @@ class AppProvider extends ChangeNotifier {
   bool _isDark = true;
   String? _token;
   String? _phone;
+  bool _isGuest = false;
   int _tabIndex = 0;
 
   int get tabIndex => _tabIndex;
   bool get isDark => _isDark;
   bool get isLoggedIn => _token != null && _token!.isNotEmpty;
+
+  /// True when the visitor signed in without an account. A guest can look at the public
+  /// parts of the app only; the parts that need an account ask for a sign-in.
+  bool get isGuest => _isGuest;
   String? get phone => _phone;
   String? get token => _token;
   String get baseUrl => _prefs.getString(_keyBaseUrl) ?? _defaultBaseUrl;
@@ -51,6 +57,7 @@ class AppProvider extends ChangeNotifier {
     _isDark = _prefs.getBool(_keyTheme) ?? true;
     _token = _prefs.getString(_keyToken);
     _phone = _prefs.getString(_keyPhone);
+    _isGuest = _prefs.getBool(_keyGuest) ?? false;
     final baseUrl = _prefs.getString(_keyBaseUrl) ?? _defaultBaseUrl;
     api = KaraApiClient(baseUrl: baseUrl);
     if (_token != null) api.token = _token;
@@ -72,18 +79,34 @@ class AppProvider extends ChangeNotifier {
   Future<void> setToken(String token, String phone) async {
     _token = token;
     _phone = phone;
+    _isGuest = false;
     api.token = token;
     await _prefs.setString(_keyToken, token);
     await _prefs.setString(_keyPhone, phone);
+    await _prefs.setBool(_keyGuest, false);
+    notifyListeners();
+  }
+
+  /// Continue without an account. The pass only opens the public parts of the app.
+  Future<void> setGuest(String token) async {
+    _token = token;
+    _phone = null;
+    _isGuest = true;
+    api.token = token;
+    await _prefs.setString(_keyToken, token);
+    await _prefs.remove(_keyPhone);
+    await _prefs.setBool(_keyGuest, true);
     notifyListeners();
   }
 
   Future<void> logout() async {
     _token = null;
     _phone = null;
+    _isGuest = false;
     api.token = null;
     await _prefs.remove(_keyToken);
     await _prefs.remove(_keyPhone);
+    await _prefs.setBool(_keyGuest, false);
     notifyListeners();
   }
 

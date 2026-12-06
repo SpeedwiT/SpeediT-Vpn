@@ -84,6 +84,24 @@ class KaraApiClient {
     return data;
   }
 
+  /// The newest published build of the app, and whether the running one is behind it.
+  Future<Map<String, dynamic>> checkAppVersion() async {
+    final res = await http.get(Uri.parse('$baseUrl/api/app/version'));
+    return _decode(res);
+  }
+
+  /// Continue as a guest, without an account. The pass opens only the public parts
+  /// of the app; the server still refuses the requests that need a signed-in user.
+  Future<Map<String, dynamic>> loginAsGuest() async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/api/auth/guest'),
+      headers: {'Content-Type': 'application/json'},
+      body: '{}',
+    );
+    final data = _decode(res);
+    return data;
+  }
+
   /// Sign in with Google. [idToken] is the verified id-token issued by Google;
   /// the server reads the `sub`/`email` claims from it and links the account.
   Future<Map<String, dynamic>> loginWithGoogle({

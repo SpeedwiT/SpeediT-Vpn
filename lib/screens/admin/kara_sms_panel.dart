@@ -24,6 +24,7 @@ class _KaraSmsPanelState extends State<KaraSmsPanel> {
     'kavenegar': 'کاوه‌نگار',
     'niazpak': 'نیازپک',
     'mendipayamak': 'ملی‌پیامک',
+    'smsir': 'اس‌ام‌اس‌ایر (sms.ir)',
     'console': 'فقط در لاگ سرور (آزمایشی)',
   };
 
@@ -42,6 +43,22 @@ class _KaraSmsPanelState extends State<KaraSmsPanel> {
   final _testBodyCtrl = TextEditingController(text: 'سلام! این پیام آزمایشی کارا است.');
 
   String _provider = 'kavenegar';
+
+  /// The sender field means something different per panel, so the hint says which
+  /// value the chosen panel expects.
+  String get _senderHint {
+    switch (_provider) {
+      case 'smsir':
+        return 'شماره خط پیامک، مثلاً 30004505000017';
+      case 'mendipayamak':
+        return 'شماره فرستنده، مثلاً 10008566';
+      case 'kavenegar':
+      case 'niazpak':
+        return 'شماره یا شناسه فرستنده';
+      default:
+        return 'شماره فرستنده';
+    }
+  }
   bool _enabled = false;
   bool _keySet = false;
   bool _loading = true;
@@ -332,7 +349,7 @@ class _KaraSmsPanelState extends State<KaraSmsPanel> {
                 keyboardType: TextInputType.text,
                 style: TextStyle(color: c.textPrimary, fontSize: 14, fontFamily: 'Estedad'),
                 decoration: InputDecoration(
-                  hintText: 'مثلاً 10008566 یا نام خط',
+                  hintText: _senderHint,
                   hintStyle: TextStyle(color: c.textSecondary.withValues(alpha: 0.7), fontSize: 12.5, fontFamily: 'Estedad'),
                   filled: true,
                   fillColor: c.bg,

@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
 import '../../theme/kara/kara_colors.dart';
+import '../../widgets/kara_update_banner.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -79,6 +80,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Center(child: CircularProgressIndicator(color: c.primary)),
             )
           else ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
+              sliver: SliverToBoxAdapter(child: KaraUpdateBanner()),
+            ),
             if (_license != null && _license!['active'] != true)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

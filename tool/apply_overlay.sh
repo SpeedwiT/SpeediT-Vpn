@@ -15,6 +15,13 @@ if [ -d android/app/src/main ]; then
   mkdir -p android/app/src/main/res/drawable
   cp tool/overlay/android/res/drawable/ic_stat_kara.xml android/app/src/main/res/drawable/ic_stat_kara.xml
   echo "[overlay] notification icon installed"
+
+  # The launcher icon: the KARA badge and the adaptive-icon foreground, in every
+  # density plus the anydpi-v26 XML the system uses for Android 8+.
+  if [ -d tool/overlay/android/res ]; then
+    cp -R tool/overlay/android/res/. android/app/src/main/res/
+    echo "[overlay] launcher icon installed"
+  fi
 fi
 
 # --- Gradle: applicationId + minSdk (supports Kotlin DSL and Groovy) ---

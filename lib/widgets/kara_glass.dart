@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -21,9 +22,12 @@ class KaraGeoBackground extends StatefulWidget {
 
 class _KaraGeoBackgroundState extends State<KaraGeoBackground>
     with SingleTickerProviderStateMixin {
+  // The backdrop moves slowly, so it does not need a new frame every 16 ms. Half the
+  // frame rate is invisible on a background of this kind and leaves the CPU to the
+  // animations the user is actually looking at.
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 24),
+    duration: const Duration(seconds: 40),
   );
 
   @override
@@ -38,6 +42,10 @@ class _KaraGeoBackgroundState extends State<KaraGeoBackground>
     super.dispose();
   }
 
+  // One painter for the life of the state, so its cached shard picture is reused
+  // instead of being rebuilt on every frame. It listens to the controller itself.
+  late final _GeoPainter _painter = _GeoPainter(progress: _ctrl);
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -48,12 +56,9 @@ class _KaraGeoBackgroundState extends State<KaraGeoBackground>
         ColoredBox(
           color: isDark ? const Color(0xFF07090D) : const Color(0xFF0B0E14),
         ),
-        AnimatedBuilder(
-          animation: _ctrl,
-          builder: (context, _) => CustomPaint(
-            painter: _GeoPainter(progress: _ctrl.value),
-            size: Size.infinite,
-          ),
+        CustomPaint(
+          painter: _painter,
+          size: Size.infinite,
         ),
         // The orange rim light along the top-left corner, as in the reference.
         IgnorePointer(
@@ -77,11 +82,58 @@ class _KaraGeoBackgroundState extends State<KaraGeoBackground>
 }
 
 class _GeoPainter extends CustomPainter {
-  final double progress;
-  _GeoPainter({required this.progress});
+  _GeoPainter({required Animation<double> progress}) : _progress = progress, super(repaint: progress);
+
+  /// The rotation of the shards, in turns.
+  final Animation<double> _progress;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final progress = _progress.value;
+    // The shards are drawn into a cached picture and the picture is only rotated.
+    // Redrawing 40 polygons on every frame is what made the login screen stutter.
+    final picture = _shardPicture(size);
+    canvas.save();
+    final center = size.center(Offset.zero);
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(progress * math.pi * 2);
+    canvas.translate(-center.dx, -center.dy);
+    canvas.drawPicture(picture);
+    canvas.restore();
+
+    // A soft diagonal sweep of light across the whole backdrop.
+    final sweep = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.055),
+          Colors.transparent,
+          Colors.white.withValues(alpha: 0.03),
+        ],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, sweep);
+  }
+
+  /// Builds the shards once per size and keeps them for the life of the painter.
+  ui.Picture _shardPicture(Size size) {
+    final cached = _picture;
+    if (cached != null && _cachedSize == size) return cached;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    _paintShards(canvas, size);
+    final picture = recorder.endRecording();
+    _picture = picture;
+    _cachedSize = size;
+    return picture;
+  }
+
+  ui.Picture? _picture;
+  Size? _cachedSize;
+
+  void _paintShards(Canvas canvas, Size size) {
     final rnd = math.Random(20261205);
     final count = (size.width * size.height / 22000).clamp(12, 42).toInt();
 
@@ -91,7 +143,7 @@ class _GeoPainter extends CustomPainter {
       final scale = 14 + rnd.nextDouble() * 46;
       final sides = 3 + rnd.nextInt(3);
       final phase = rnd.nextDouble() * math.pi * 2;
-      final angle = phase + progress * math.pi * 2 * (rnd.nextBool() ? 1 : -1) * 0.25;
+      final angle = phase;
 
       final path = Path();
       for (var k = 0; k < sides; k++) {
@@ -127,24 +179,10 @@ class _GeoPainter extends CustomPainter {
           ..strokeWidth = 0.8,
       );
     }
-
-    // A soft diagonal sweep of light across the whole backdrop.
-    final sweep = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.white.withValues(alpha: 0.055),
-          Colors.transparent,
-          Colors.white.withValues(alpha: 0.03),
-        ],
-        stops: const [0.0, 0.45, 1.0],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, sweep);
   }
 
   @override
-  bool shouldRepaint(covariant _GeoPainter old) => old.progress != progress;
+  bool shouldRepaint(covariant _GeoPainter old) => true;
 }
 
 /// A frosted-glass surface: a blurred, translucent panel with a thin bright border.

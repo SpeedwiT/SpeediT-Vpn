@@ -51,6 +51,57 @@ class _KaraLoginScreenState extends State<KaraLoginScreen> {
     super.dispose();
   }
 
+
+/// Turns a server error into a Persian sentence the customer can act on.
+///
+/// The server already sends Persian messages; the code in `code` says what kind of
+/// problem it was, and some of them (a sign-in method that is switched off) need a
+/// sentence of their own rather than the raw server text.
+String _friendlyError(Object error) {
+  if (error is KaraApiException) {
+    switch (error.code) {
+      case 'disabled':
+        return 'این روش ورود الان فعال نیست. از روش دیگر استفاده کنید یا از مدیر سرور بخواهید آن را روشن کند.';
+      case 'not_enabled':
+        return 'این روش ورود الان فعال نیست. از روش دیگر استفاده کنید یا از مدیر سرور بخواهید آن را روشن کند.';
+      case 'bad_phone':
+        return 'شماره موبایل معتبر نیست.';
+      case 'bad_email':
+        return 'ایمیل معتبر نیست.';
+      case 'bad_password':
+        return 'رمز عبور درست نیست.';
+      case 'email_taken':
+        return 'این ایمیل قبلاً ثبت شده است. وارد شوید.';
+      case 'rate_limit':
+        return 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.';
+      case 'no_token':
+        return 'نشست شما تمام شده است. دوباره وارد شوید.';
+      case 'bad_token':
+        return 'نشست شما معتبر نیست. دوباره وارد شوید.';
+      case 'expired':
+        return 'نشست شما منقضی شده است. دوباره وارد شوید.';
+      case 'forbidden':
+        return 'برای این کار باید وارد حساب خود شوید.';
+      case 'network':
+      case 'connection':
+        return 'به سرور وصل نشدیم. اینترنت یا آدرس سرور را بررسی کنید.';
+      case 'timeout':
+        return 'سرور جواب نداد. کمی بعد دوباره تلاش کنید.';
+    }
+    final message = error.message.trim();
+    if (message.isNotEmpty) return message;
+    return 'خطایی رخ داد. کمی بعد دوباره تلاش کنید.';
+  }
+  final text = error.toString();
+  if (text.contains('SocketException') || text.contains('Failed host lookup')) {
+    return 'به سرور وصل نشدیم. اینترنت یا آدرس سرور را بررسی کنید.';
+  }
+  if (text.contains('TimeoutException')) {
+    return 'سرور جواب نداد. کمی بعد دوباره تلاش کنید.';
+  }
+  return 'خطایی رخ داد. کمی بعد دوباره تلاش کنید.';
+}
+
   // ---------------------------------------------------------------- phone + code
 
   Future<void> _sendOtp() async {
@@ -77,7 +128,7 @@ class _KaraLoginScreenState extends State<KaraLoginScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = _friendlyError(e);
       });
     }
   }
@@ -114,7 +165,7 @@ class _KaraLoginScreenState extends State<KaraLoginScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = _friendlyError(e);
         _otpCtrl.clear();
       });
     }
@@ -155,9 +206,31 @@ class _KaraLoginScreenState extends State<KaraLoginScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e is KaraApiException
-            ? e.message
-            : e.toString().replaceFirst('Exception: ', '');
+        _error = _friendlyError(e);
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------- guest
+
+  Future<void> _guestSignIn() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final app = context.read<AppProvider>();
+    try {
+      final result = await app.api.loginAsGuest();
+      final token = result['token'] as String? ?? '';
+      if (token.isEmpty) throw Exception('توکن ورود دریافت نشد.');
+      await app.setGuest(token);
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/home');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = _friendlyError(e);
       });
     }
   }
@@ -191,7 +264,7 @@ class _KaraLoginScreenState extends State<KaraLoginScreen> {
       if (account == null) {
         setState(() {
           _loading = false;
-          _error = 'ورود با گوگل انجام نشد.';
+          _error = 'ورود با گوگل انجام نشد. دوباره تلاش کنید.';
         });
         return;
       }
@@ -239,7 +312,10 @@ class _KaraLoginScreenState extends State<KaraLoginScreen> {
     if (text.contains('sign_in_failed')) {
       return 'ورود با گوگل ناموفق بود. تنظیمات SHA-1 برنامه را بررسی کنید.';
     }
-    return 'ورود با گوگل ناموفق بود.';
+    if (text.contains('no') && text.contains('client')) {
+      return 'ورود با گوگل روی این ساخت تنظیم نشده است. از ایمیل یا شماره موبایل وارد شوید.';
+    }
+    return 'ورود با گوگل ناموفق بود. دوباره تلاش کنید.';
   }
 
   // ---------------------------------------------------------------- build
@@ -361,6 +437,7 @@ class _KaraLoginScreenState extends State<KaraLoginScreen> {
                               onSendOtp: _sendOtp,
                               onSubmitEmail: _submitEmail,
                               onGoogle: _googleSignIn,
+                              onGuest: _guestSignIn,
                             ),
                     ),
                   ],
@@ -426,6 +503,7 @@ class _CredentialsPanel extends StatelessWidget {
   final VoidCallback onSendOtp;
   final VoidCallback onSubmitEmail;
   final VoidCallback onGoogle;
+  final VoidCallback onGuest;
 
   const _CredentialsPanel({
     super.key,
@@ -442,6 +520,7 @@ class _CredentialsPanel extends StatelessWidget {
     required this.onSendOtp,
     required this.onSubmitEmail,
     required this.onGoogle,
+    required this.onGuest,
   });
 
   @override
@@ -550,7 +629,42 @@ class _CredentialsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           _GoogleButton(onTap: loading ? null : onGoogle),
+          const SizedBox(height: 10),
+          _GuestButton(onTap: loading ? null : onGuest),
         ],
+      ),
+    );
+  }
+}
+
+/// "Continue without an account" — the visitor can look around before deciding to
+/// sign in, and the parts that need an account ask for it when they are reached.
+class _GuestButton extends StatelessWidget {
+  final VoidCallback? onTap;
+
+  const _GuestButton({this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 50,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        ),
+        child: const Text(
+          'ورود به‌عنوان مهمان',
+          style: TextStyle(
+            fontFamily: 'Estedad',
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: Colors.white70,
+          ),
+        ),
       ),
     );
   }
