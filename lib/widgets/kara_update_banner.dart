@@ -6,6 +6,33 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/app_provider.dart';
 import '../theme/kara/kara_colors.dart';
 
+/// Compares two dotted version numbers. Returns true when [latest] is newer than
+/// [current].
+///
+/// It lives outside the widget so it can be tested on its own. Missing parts count as
+/// zero, so "2.1" and "2.1.0" are the same version.
+bool karaIsBehind(String latest, String current) {
+  if (latest.isEmpty) return false;
+  if (current.isEmpty) return true;
+  List<int> parts(String value) {
+    final out = <int>[];
+    for (final chunk in value.split('.')) {
+      final digits = RegExp(r'^\d+').firstMatch(chunk)?.group(0) ?? '';
+      out.add(int.tryParse(digits) ?? 0);
+    }
+    return out.isEmpty ? [0] : out;
+  }
+
+  final a = parts(latest);
+  final b = parts(current);
+  for (var i = 0; i < 8; i++) {
+    final x = i < a.length ? a[i] : 0;
+    final y = i < b.length ? b[i] : 0;
+    if (x != y) return x > y;
+  }
+  return false;
+}
+
 /// A bar that tells the customer a newer build of the app is out.
 ///
 /// It appears at the top of the home screen and, for the admin, in the admin panel.
@@ -55,29 +82,6 @@ class _KaraUpdateBannerState extends State<KaraUpdateBanner> {
     }
   }
 
-  /// Compares two dotted version numbers. Returns true when [latest] is newer.
-  static bool _isBehind(String latest, String current) {
-    if (latest.isEmpty) return false;
-    if (current.isEmpty) return true;
-    List<int> parts(String value) {
-      final out = <int>[];
-      for (final chunk in value.split('.')) {
-        final digits = RegExp(r'^\d+').firstMatch(chunk)?.group(0) ?? '';
-        out.add(int.tryParse(digits) ?? 0);
-      }
-      return out.isEmpty ? [0] : out;
-    }
-
-    final a = parts(latest);
-    final b = parts(current);
-    for (var i = 0; i < 8; i++) {
-      final x = i < a.length ? a[i] : 0;
-      final y = i < b.length ? b[i] : 0;
-      if (x != y) return x > y;
-    }
-    return false;
-  }
-
   /// Opens the download link. The browser takes it from there, so the phone's own
   /// download manager handles the file and asks before installing it.
   Future<void> _openDownload(String url) async {
@@ -109,7 +113,7 @@ class _KaraUpdateBannerState extends State<KaraUpdateBanner> {
     final info = _info;
     if (info == null) return const SizedBox.shrink();
     final latest = '${info['latest_version'] ?? ''}';
-    final behind = _isBehind(latest, _currentVersion);
+    final behind = karaIsBehind(latest, _currentVersion);
     if (!behind) return const SizedBox.shrink();
     final url = '${info['url'] ?? ''}';
 

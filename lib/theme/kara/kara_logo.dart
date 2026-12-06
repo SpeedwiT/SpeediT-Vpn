@@ -2,19 +2,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// The KARA mark: a geometric "K" built from three angular shards in the brand oranges.
+/// The KARA mark: a geometric "K" built from three angular shards.
 ///
 /// It is drawn with a painter rather than shipped as a bitmap, so it stays sharp at every
 /// size and can be recoloured for the light and the dark theme.
+///
+/// The geometry is the same as the brand files (`docs/logo.svg`, `docs/icon.svg`) and as
+/// the launcher icon, so the mark looks the same everywhere it appears.
 class KaraLogo extends StatelessWidget {
   /// The side of the badge (the square that holds the mark). The mark itself is 62% of it.
   final double size;
 
-  /// `badge` — the app icon look: a gradient rounded square with the white mark inside.
-  /// `mark` — the bare coloured shards, for headers and list rows.
+  /// `badge` — the app icon look: a gradient rounded square with the mark inside it.
+  /// `mark` — the bare shards, for headers and list rows.
   final KaraLogoVariant variant;
 
-  /// Draws the mark on a transparent background instead of the gradient badge.
+  /// Draws the mark in white instead of the brand orange, for a dark background.
   final bool glass;
 
   const KaraLogo({
@@ -26,23 +29,11 @@ class KaraLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final paint = KaraLogoPainter(variant: variant);
-    if (variant == KaraLogoVariant.mark) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: CustomPaint(painter: paint),
-      );
-    }
     return SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
-        painter: paint,
-        child: Padding(
-          padding: EdgeInsets.all(size * 0.19),
-          child: CustomPaint(painter: KaraLogoPainter(variant: KaraLogoVariant.mark)),
-        ),
+        painter: KaraLogoPainter(variant: variant, glass: glass),
       ),
     );
   }
@@ -51,86 +42,106 @@ class KaraLogo extends StatelessWidget {
 enum KaraLogoVariant { badge, mark }
 
 /// Paints the KARA "K" — three shards that read as a letterform but stay geometric.
-///
-/// The shards are drawn in one pass over the whole badge, so the gradient that runs across
-/// them stays continuous where they overlap.
 class KaraLogoPainter extends CustomPainter {
   final KaraLogoVariant variant;
 
-  KaraLogoPainter({required this.variant});
+  /// When true the shards are drawn in white, for a dark or glassy background.
+  final bool glass;
+
+  KaraLogoPainter({required this.variant, this.glass = false});
 
   static const _orange = Color(0xFFFF6B00);
   static const _orangeLight = Color(0xFFFFA04D);
   static const _orangeDeep = Color(0xFFD94E04);
+
+  /// The ink colour of the mark inside the badge. The mark is dark on the orange badge,
+  /// the same way the launcher icon and the brand files are.
+  static const _ink = Color(0xFF0B0E14);
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = math.min(size.width, size.height);
 
     if (variant == KaraLogoVariant.badge) {
-      final rect = Offset.zero & size;
-      final rrect = RRect.fromRectAndRadius(rect, Radius.circular(s * 0.28));
-      canvas.drawRRect(
-        rrect,
-        Paint()
-          ..shader = const LinearGradient(
-            colors: [Color(0xFFFF8A3D), _orange, Color(0xFFE25500)],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ).createShader(rect),
-      );
-      // A soft highlight along the top edge gives the badge a lit, dimensional look.
+      _paintBadge(canvas, s);
+      // The mark sits in the middle of the badge, in ink so it reads against the orange.
+      final side = s * 0.62;
       canvas.save();
-      canvas.clipRRect(rrect);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(-s * 0.2, -s * 0.9, s * 1.4, s * 1.4),
-          Radius.circular(s * 0.4),
-        ),
-        Paint()
-          ..shader = LinearGradient(
-            colors: [Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0.0)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ).createShader(Rect.fromLTWH(0, 0, s, s)),
-      );
+      canvas.translate((s - side) / 2, (s - side) / 2);
+      _paintMark(canvas, side, const [_ink, _ink, _ink]);
       canvas.restore();
       return;
     }
 
-    // The bare mark: three shards, each in its own tone of the brand orange.
-    final p = Path();
+    _paintMark(canvas, s, glass ? const [Colors.white, Colors.white, Colors.white] : const [_orangeDeep, _orangeLight, _orange]);
+  }
 
-    // The stem — a vertical bar with its lower-left corner cut away.
-    p
-      ..moveTo(s * 0.24, s * 0.14)
-      ..lineTo(s * 0.40, s * 0.14)
-      ..lineTo(s * 0.40, s * 0.86)
-      ..lineTo(s * 0.24, s * 0.78)
+  void _paintBadge(Canvas canvas, double s) {
+    final rect = Offset.zero & Size(s, s);
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(s * 0.28));
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFFFF8A3D), _orange, Color(0xFFE25500)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ).createShader(rect),
+    );
+    // A soft highlight along the top edge gives the badge a lit, dimensional look.
+    canvas.save();
+    canvas.clipRRect(rrect);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(-s * 0.2, -s * 0.9, s * 1.4, s * 1.4),
+        Radius.circular(s * 0.4),
+      ),
+      Paint()
+        ..shader = LinearGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.22),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ).createShader(Rect.fromLTWH(0, 0, s, s)),
+    );
+    canvas.restore();
+  }
+
+  /// The three shards, in a box of side [m]. [tones] gives each shard its colour.
+  void _paintMark(Canvas canvas, double m, List<Color> tones) {
+    // The stem — a vertical bar.
+    final stem = Path()
+      ..moveTo(m * 0.0, m * 0.0)
+      ..lineTo(m * 0.30, m * 0.0)
+      ..lineTo(m * 0.30, m * 1.0)
+      ..lineTo(m * 0.0, m * 1.0)
       ..close();
-    canvas.drawPath(p, Paint()..color = _orangeDeep);
+    canvas.drawPath(stem, Paint()..color = tones[0]);
 
     // The upper arm — a diagonal shard running up to the right.
     final upper = Path()
-      ..moveTo(s * 0.38, s * 0.52)
-      ..lineTo(s * 0.74, s * 0.14)
-      ..lineTo(s * 0.86, s * 0.14)
-      ..lineTo(s * 0.50, s * 0.52)
+      ..moveTo(m * 0.32, m * 0.5)
+      ..lineTo(m * 0.80, m * 0.0)
+      ..lineTo(m * 1.0, m * 0.0)
+      ..lineTo(m * 0.52, m * 0.5)
       ..close();
-    canvas.drawPath(upper, Paint()..color = _orangeLight);
+    canvas.drawPath(upper, Paint()..color = tones[1]);
 
     // The lower arm — the mirror of it, running down to the right.
     final lower = Path()
-      ..moveTo(s * 0.38, s * 0.48)
-      ..lineTo(s * 0.74, s * 0.86)
-      ..lineTo(s * 0.62, s * 0.86)
-      ..lineTo(s * 0.38, s * 0.60)
+      ..moveTo(m * 0.32, m * 0.5)
+      ..lineTo(m * 0.80, m * 1.0)
+      ..lineTo(m * 1.0, m * 1.0)
+      ..lineTo(m * 0.52, m * 0.5)
       ..close();
-    canvas.drawPath(lower, Paint()..color = _orange);
+    canvas.drawPath(lower, Paint()..color = tones[2]);
   }
 
   @override
-  bool shouldRepaint(covariant KaraLogoPainter old) => old.variant != variant;
+  bool shouldRepaint(covariant KaraLogoPainter old) =>
+      old.variant != variant || old.glass != glass;
 }
 
 /// The logo with the wordmark next to it — used in the app bars and headers.

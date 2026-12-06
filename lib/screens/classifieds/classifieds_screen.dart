@@ -1142,6 +1142,22 @@ class _AdDetailState extends State<_AdDetail> {
 
   Future<void> _toggleFavorite() async {
     if (_favoriteBusy) return;
+    // A guest has no account, so there is nothing to save the favourite to. Say so
+    // instead of showing a failure that looks like a server problem.
+    final app = context.read<AppProvider>();
+    if (app.isGuest || !app.isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'برای ذخیرهٔ علاقه‌مندی وارد حساب خود شوید.',
+            style: TextStyle(fontFamily: 'Estedad'),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await Navigator.of(context).pushNamed('/login');
+      return;
+    }
     final next = !_favorite;
     setState(() {
       _favorite = next;

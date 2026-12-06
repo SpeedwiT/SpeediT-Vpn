@@ -40,7 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadDashboard() async {
     final app = context.read<AppProvider>();
-    if (!app.isLoggedIn) {
+    // A guest has a pass but no account, so there is no dashboard to show.
+    if (!app.isLoggedIn || app.isGuest) {
       setState(() => _loading = false);
       return;
     }

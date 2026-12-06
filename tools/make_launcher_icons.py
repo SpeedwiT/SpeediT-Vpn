@@ -69,9 +69,9 @@ def draw_mark(image: Image.Image) -> None:
     s = image.width
     d = ImageDraw.Draw(image)
 
-    # The mark sits in the middle 46% of the badge, the way the app draws it.
-    left = s * 0.27
-    size = s * 0.46
+    # The mark sits in the middle 62% of the badge, the way the app draws it.
+    left = s * 0.19
+    size = s * 0.62
     top = (s - size) / 2
 
     def pts(*coords: tuple[float, float]) -> list[tuple[int, int]]:
@@ -108,6 +108,26 @@ def write(dirs: list[pathlib.Path], size: int, name: str, image: Image.Image) ->
         target = base / name
         target.parent.mkdir(parents=True, exist_ok=True)
         image.save(target)
+
+
+def build_asset(size: int) -> Image.Image:
+    """The source asset the icon generator reads: the whole badge.
+
+    The corners are rounded so that the icon the launcher shows on an older Android
+    looks like the one on Android 8 and newer, where the system does the shaping.
+    """
+    image = rounded_gradient(size, 0.22)
+    draw_mark(image)
+    return image.resize((size, size), Image.LANCZOS)
+
+
+def build_asset_foreground(size: int) -> Image.Image:
+    """The source asset for the adaptive foreground: the bare mark, centred.
+
+    The adaptive icon is masked to a circle inside the middle two thirds, so the
+    mark is kept small enough to always survive the cut.
+    """
+    return build_foreground(size)
 
 
 def main() -> int:
@@ -148,6 +168,15 @@ def main() -> int:
             encoding="utf-8",
         )
     print("  adaptive icon XML written")
+
+    # The source assets the icon generator reads. These are the ones the icon
+    # is rebuilt from, so the brand can be changed by editing the colours here
+    # and running this script.
+    assets = ROOT / "assets" / "icon"
+    assets.mkdir(parents=True, exist_ok=True)
+    build_asset(2000).convert("RGB").save(assets / "icon.png")
+    build_asset_foreground(2000).save(assets / "icon_foreground.png")
+    print("  assets/icon/icon.png and icon_foreground.png written")
     return 0
 
 
