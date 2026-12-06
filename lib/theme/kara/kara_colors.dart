@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'kara_brand.dart';
 
 class KaraColors {
   final Brightness brightness;
@@ -16,9 +17,9 @@ class KaraColors {
   Color get cardBorder => isDark ? const Color(0xFF2E3B50) : const Color(0xFFE2E8F0);
 
   // Accents - Orange Brand
-  Color get primary => const Color(0xFFFF6B00); // Main Brand Orange
-  Color get primaryLight => const Color(0xFFFF8833);
-  Color get secondary => const Color(0xFFFFB800); // Warm Accent
+  Color get primary => KaraBrand.primary;
+  Color get primaryLight => KaraBrand.primaryLight;
+  Color get secondary => KaraBrand.secondary;
 
   // Functional
   Color get success => const Color(0xFF10B981);
@@ -34,11 +35,7 @@ class KaraColors {
       ? Colors.white.withValues(alpha: 0.04)
       : Colors.black.withValues(alpha: 0.03);
 
-  LinearGradient get primaryGradient => const LinearGradient(
-    colors: [Color(0xFFFF6B00), Color(0xFFFF8833)],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+  LinearGradient get primaryGradient => KaraBrand.gradient;
 
   List<BoxShadow> get shadow => isDark
       ? [

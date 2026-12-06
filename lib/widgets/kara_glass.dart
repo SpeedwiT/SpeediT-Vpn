@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/kara/kara_brand.dart';
 
 
 /// The dark geometric backdrop from the design references: scattered angular shards with a
@@ -68,7 +69,7 @@ class _KaraGeoBackgroundState extends State<KaraGeoBackground>
                 center: const Alignment(-0.85, -0.95),
                 radius: 1.1,
                 colors: [
-                  const Color(0xFFFF6B00).withValues(alpha: isDark ? 0.20 : 0.14),
+                  KaraBrand.primary.withValues(alpha: isDark ? 0.20 : 0.14),
                   Colors.transparent,
                 ],
               ),
@@ -214,7 +215,7 @@ class KaraGlass extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             color: tinted
-                ? const Color(0xFFFF6B00).withValues(alpha: 0.10)
+                ? KaraBrand.primary.withValues(alpha: 0.10)
                 : (isDark
                     ? Colors.white.withValues(alpha: 0.055)
                     : Colors.white.withValues(alpha: 0.10)),
@@ -317,7 +318,7 @@ class _KaraGlassFieldState extends State<KaraGlassField> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: _focusNode.hasFocus
-                  ? const Color(0xFFFF6B00)
+                  ? KaraBrand.primary
                   : Colors.white.withValues(alpha: isDark ? 0.10 : 0.18),
               width: _focusNode.hasFocus ? 1.6 : 1,
             ),
@@ -329,7 +330,7 @@ class _KaraGlassFieldState extends State<KaraGlassField> {
                 child: Icon(
                   widget.icon,
                   size: 19,
-                  color: _focusNode.hasFocus ? const Color(0xFFFF6B00) : muted,
+                  color: _focusNode.hasFocus ? KaraBrand.primary : muted,
                 ),
               ),
               Expanded(
@@ -348,7 +349,7 @@ class _KaraGlassFieldState extends State<KaraGlassField> {
                     color: ink,
                     height: 1.5,
                   ),
-                  cursorColor: const Color(0xFFFF6B00),
+                  cursorColor: KaraBrand.primary,
                   decoration: InputDecoration(
                     hintText: widget.hint,
                     hintStyle: TextStyle(
@@ -413,7 +414,7 @@ class KaraGlassButton extends StatelessWidget {
         height: 54,
         decoration: BoxDecoration(
           gradient: outlined ? null : const LinearGradient(
-            colors: [Color(0xFFFF8A3D), Color(0xFFFF6B00), Color(0xFFE25500)],
+            colors: [Color(0xFFFF8A3D), KaraBrand.primary, Color(0xFFE25500)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
@@ -426,7 +427,7 @@ class KaraGlassButton extends StatelessWidget {
               ? null
               : [
                   BoxShadow(
-                    color: const Color(0xFFFF6B00).withValues(alpha: 0.32),
+                    color: KaraBrand.primary.withValues(alpha: 0.32),
                     blurRadius: 22,
                     offset: const Offset(0, 10),
                   ),

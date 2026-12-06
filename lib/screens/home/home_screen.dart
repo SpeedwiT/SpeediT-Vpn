@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_provider.dart';
+import '../../theme/kara/kara_brand.dart';
 import '../../theme/kara/kara_colors.dart';
 import '../../widgets/kara_update_banner.dart';
 
@@ -110,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _HomeCard(icon: Icons.hotel_rounded, label: 'رزرو اقامت', subtitle: 'هتل و اجاره', color: const Color(0xFF8B5CF6), onTap: () => _openRoute(context, '/stay')),
                   _HomeCard(icon: Icons.currency_exchange_rounded, label: 'نرخ ارز', subtitle: 'طلا و کریپتو', color: const Color(0xFFEC4899), onTap: () => _openRoute(context, '/rates')),
                   _HomeCard(icon: Icons.smart_toy_rounded, label: 'پشتیبانی AI', subtitle: 'چت هوشمند', color: const Color(0xFF06B6D4), onTap: () => _openRoute(context, '/ai-chat')),
-                  _HomeCard(icon: Icons.support_agent_rounded, label: 'تیکت‌ها', subtitle: 'سیستم پشتیبانی', color: const Color(0xFFFF6B00), onTap: () => _openRoute(context, '/tickets')),
+                  _HomeCard(icon: Icons.support_agent_rounded, label: 'تیکت‌ها', subtitle: 'سیستم پشتیبانی', color: KaraBrand.primary, onTap: () => _openRoute(context, '/tickets')),
                   _HomeCard(icon: Icons.admin_panel_settings_rounded, label: 'پنل ادمین', subtitle: 'مدیریت کامل', color: const Color(0xFF64748B), onTap: () => _openRoute(context, '/admin')),
                   _HomeCard(icon: Icons.vpn_key_rounded, label: 'لایسنس ربات', subtitle: 'وضعیت و تمدید', color: const Color(0xFF06B6D4), onTap: () => _openRoute(context, '/license')),
                 ],

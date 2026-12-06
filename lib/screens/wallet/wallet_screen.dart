@@ -11,6 +11,7 @@ import 'package:shamsi_date/shamsi_date.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../providers/app_provider.dart';
+import '../../theme/kara/kara_brand.dart';
 import '../../theme/kara/kara_colors.dart';
 
 // ---------------------------------------------------------------------------
@@ -1166,7 +1167,7 @@ class _DepositSheetState extends State<_DepositSheet> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message, style: const TextStyle(fontFamily: 'Estedad')),
-        backgroundColor: error ? const Color(0xFFEF4444) : const Color(0xFFFF6B00),
+        backgroundColor: error ? const Color(0xFFEF4444) : KaraBrand.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'kara_brand.dart';
 
 /// The KARA mark: a geometric "K" built from three angular shards.
 ///
@@ -50,9 +51,9 @@ class KaraLogoPainter extends CustomPainter {
 
   KaraLogoPainter({required this.variant, this.glass = false});
 
-  static const _orange = Color(0xFFFF6B00);
-  static const _orangeLight = Color(0xFFFFA04D);
-  static const _orangeDeep = Color(0xFFD94E04);
+  static const _orange = KaraBrand.primary;
+  static const _orangeLight = KaraBrand.primaryLight;
+  static const _orangeDeep = KaraBrand.primaryDeep;
 
   /// The ink colour of the mark inside the badge. The mark is dark on the orange badge,
   /// the same way the launcher icon and the brand files are.

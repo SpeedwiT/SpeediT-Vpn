@@ -33,9 +33,16 @@ DENSITIES = {
 }
 
 # The brand colours.
+#
+# These are the same values as lib/theme/kara/kara_brand.dart. A buyer who forks the
+# app and changes the brand changes them in both places; the icon and the app then
+# always carry the same colour.
 ORANGE_TOP = (255, 138, 31)
 ORANGE_BOTTOM = (255, 107, 0)
 INK = (11, 14, 20)
+
+# The hex of the colour behind the adaptive icon, written into values/colors.xml.
+ICON_BACKGROUND_HEX = "#FF6B00"
 
 # Everything is drawn at this multiple of the final size and then scaled down, so
 # the edges come out smooth.
@@ -158,13 +165,18 @@ def main() -> int:
 ''',
             encoding="utf-8",
         )
-        (base / "values" / "ic_launcher_background.xml").write_text(
+        # The colour goes in colors.xml, not in a file of its own: the
+        # `flutter_launcher_icons` plugin writes the same `ic_launcher_background`
+        # colour into values/colors.xml, and two files declaring the same
+        # resource name fail the Android resource merger with "Duplicate
+        # resources". One file means the plugin updates ours in place.
+        (base / "values" / "colors.xml").write_text(
             '''<?xml version="1.0" encoding="utf-8"?>
 <!-- The brand orange behind the adaptive launcher icon. -->
 <resources>
-    <color name="ic_launcher_background">#FF6B00</color>
+    <color name="ic_launcher_background">{ICON_BACKGROUND_HEX}</color>
 </resources>
-''',
+'''.replace("{ICON_BACKGROUND_HEX}", ICON_BACKGROUND_HEX),
             encoding="utf-8",
         )
     print("  adaptive icon XML written")

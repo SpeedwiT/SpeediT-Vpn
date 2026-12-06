@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import '../theme/kara/kara_brand.dart';
 import '../theme/kara/kara_colors.dart';
 import '../theme/kara/kara_logo.dart';
 import '../widgets/kara_glass.dart';
@@ -84,7 +85,7 @@ class _KaraSplashScreenState extends State<KaraSplashScreen> {
                 height: 36,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.5,
-                  color: const Color(0xFFFF6B00),
+                  color: KaraBrand.primary,
                 ),
               )
                   .animate()

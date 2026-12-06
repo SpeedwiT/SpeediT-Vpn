@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/app_provider.dart';
 import '../services/api/kara_api_client.dart';
+import '../theme/kara/kara_brand.dart';
 import '../theme/kara/kara_colors.dart';
 import '../theme/kara/kara_logo.dart';
 import '../widgets/kara_glass.dart';
@@ -731,7 +732,7 @@ class _Segment extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: active
                 ? const LinearGradient(
-                    colors: [Color(0xFFFF8A3D), Color(0xFFFF6B00)],
+                    colors: [Color(0xFFFF8A3D), KaraBrand.primary],
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
                   )
@@ -740,7 +741,7 @@ class _Segment extends StatelessWidget {
             boxShadow: active
                 ? [
                     BoxShadow(
-                      color: const Color(0xFFFF6B00).withValues(alpha: 0.30),
+                      color: KaraBrand.primary.withValues(alpha: 0.30),
                       blurRadius: 14,
                       offset: const Offset(0, 5),
                     ),
@@ -845,9 +846,9 @@ class _OtpPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 fieldHeight: 56,
                 fieldWidth: 50,
-                activeColor: const Color(0xFFFF6B00),
+                activeColor: KaraBrand.primary,
                 inactiveColor: Colors.white.withValues(alpha: 0.10),
-                selectedColor: const Color(0xFFFF6B00),
+                selectedColor: KaraBrand.primary,
                 activeFillColor: Colors.black.withValues(alpha: 0.30),
                 inactiveFillColor: Colors.black.withValues(alpha: 0.30),
                 selectedFillColor: Colors.black.withValues(alpha: 0.30),
@@ -872,7 +873,7 @@ class _OtpPanel extends StatelessWidget {
               child: SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(color: Color(0xFFFF6B00), strokeWidth: 2.4),
+                child: CircularProgressIndicator(color: KaraBrand.primary, strokeWidth: 2.4),
               ),
             )
           else if (resendSeconds > 0)
@@ -896,7 +897,7 @@ class _OtpPanel extends StatelessWidget {
                     fontFamily: 'Estedad',
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFFF6B00),
+                    color: KaraBrand.primary,
                   ),
                 ),
               ),
@@ -1044,7 +1045,7 @@ class _LinkLine extends StatelessWidget {
               fontFamily: 'Estedad',
               fontSize: 12.5,
               fontWeight: FontWeight.bold,
-              color: Color(0xFFFF6B00),
+              color: KaraBrand.primary,
             ),
           ),
         ],
