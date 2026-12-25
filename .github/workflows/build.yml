@@ -2,7 +2,7 @@ name: Build KARA
 
 on:
   push:
-    branches: [main, kara]
+    branches: [main, kara, app]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -44,6 +44,7 @@ jobs:
         run: |
           flutter pub get
           dart run flutter_launcher_icons
+          rm -f android/app/src/main/res/values/ic_launcher_background.xml
 
       - name: Build APKs (release, debug-signed for sideloading)
         run: |
