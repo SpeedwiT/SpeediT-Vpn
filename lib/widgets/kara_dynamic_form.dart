@@ -65,7 +65,7 @@ class _KaraDynamicFormState extends State<KaraDynamicForm> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(label, style: TextStyle(fontFamily: 'Estedad', color: c.textPrimary, fontSize: 13.5)),
                 value: widget.values[key] == true,
-                activeThumbColor: const Color(0xFFFF6B00),
+                activeColor: const Color(0xFFFF6B00),
                 onChanged: (v) => _set(key, v),
               ),
             'date' => _buildDate(c, key, label),
@@ -103,7 +103,7 @@ class _KaraDynamicFormState extends State<KaraDynamicForm> {
     final options = ((f['options'] as List?) ?? []).map((e) => '$e').toList();
     final cur = widget.values[key]?.toString();
     return DropdownButtonFormField<String>(
-      initialValue: options.contains(cur) ? cur : null,
+      value: options.contains(cur) ? cur : null,
       items: options
           .map((o) => DropdownMenuItem(value: o, child: Text(o, style: TextStyle(fontFamily: 'Estedad', color: c.textPrimary))))
           .toList(),
@@ -124,7 +124,7 @@ class _KaraDynamicFormState extends State<KaraDynamicForm> {
       children: [
         Expanded(
           child: DropdownButtonFormField<String>(
-            initialValue: map.containsKey(parent) ? parent : null,
+            value: map.containsKey(parent) ? parent : null,
             items: map.keys
                 .map((p) => DropdownMenuItem(value: p, child: Text(p, style: TextStyle(fontFamily: 'Estedad', color: c.textPrimary))))
                 .toList(),
@@ -135,7 +135,7 @@ class _KaraDynamicFormState extends State<KaraDynamicForm> {
         const SizedBox(width: 8),
         Expanded(
           child: DropdownButtonFormField<String>(
-            initialValue: children.contains(child) ? child : null,
+            value: children.contains(child) ? child : null,
             items: children
                 .map((ch) => DropdownMenuItem(value: ch, child: Text(ch, style: TextStyle(fontFamily: 'Estedad', color: c.textPrimary))))
                 .toList(),

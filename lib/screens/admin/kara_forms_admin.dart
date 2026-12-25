@@ -119,7 +119,7 @@ class _KaraFormsAdminPanelState extends State<KaraFormsAdminPanel> {
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
-                  initialValue: type,
+                  value: type,
                   decoration: const InputDecoration(labelText: 'نوع فیلد'),
                   items: _types
                       .map((t) => DropdownMenuItem(value: t['id'], child: Text(t['label']!)))
@@ -198,7 +198,7 @@ class _KaraFormsAdminPanelState extends State<KaraFormsAdminPanel> {
       padding: const EdgeInsets.all(16),
       children: [
         DropdownButtonFormField<String>(
-          initialValue: _scope,
+          value: _scope,
           decoration: const InputDecoration(
             labelText: 'انتخاب بخش فرم',
             border: OutlineInputBorder(),

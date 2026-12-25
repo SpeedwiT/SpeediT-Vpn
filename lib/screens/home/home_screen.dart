@@ -949,7 +949,7 @@ class _KaraDrawer extends StatelessWidget {
                         ),
                         Switch(
                           value: showMore,
-                          activeThumbColor: const Color(0xFFFF6B00),
+                          activeColor: const Color(0xFFFF6B00),
                           onChanged: onToggleMore,
                         ),
                       ],

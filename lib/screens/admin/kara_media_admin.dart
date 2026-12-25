@@ -152,7 +152,7 @@ class _KaraMediaAdminPanelState extends State<KaraMediaAdminPanel> {
           contentPadding: EdgeInsets.zero,
           title: const Text('رایگان‌بودن کل بخش مولتی‌مدیا', style: TextStyle(fontFamily: 'Estedad', fontWeight: FontWeight.w700)),
           value: _globalFree,
-          activeThumbColor: const Color(0xFFFF6B00),
+          activeColor: const Color(0xFFFF6B00),
           onChanged: (v) async {
             setState(() => _globalFree = v);
             await _saveGlobal();
