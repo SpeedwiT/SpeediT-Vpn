@@ -11,6 +11,8 @@ import '../../widgets/kara_kit.dart';
 import '../../widgets/kara_update_banner.dart';
 import '../shop/my_shop_screen.dart';
 import 'kara_sms_panel.dart';
+import 'kara_forms_admin.dart';
+import 'kara_media_admin.dart';
 
 /// پنل مدیریت کارا — the app's full-ownership admin panel.
 ///
@@ -321,6 +323,8 @@ class _AdminShellState extends State<_AdminShell> with SingleTickerProviderState
     _AdminTab('امنیت', Icons.security_rounded),
     _AdminTab('فروشگاه من', Icons.sell_rounded),
     _AdminTab('پیامک و API', Icons.sms_rounded),
+    _AdminTab('فرم‌ساز', Icons.dynamic_form_rounded),
+    _AdminTab('مولتی‌مدیا', Icons.movie_creation_rounded),
   ];
 
   @override
@@ -390,6 +394,8 @@ class _AdminShellState extends State<_AdminShell> with SingleTickerProviderState
                 _SecurityTab(),
                 _ShopTab(),
                 KaraSmsPanel(),
+                const KaraFormsAdminPanel(),
+                const KaraMediaAdminPanel(),
               ],
             ),
           ),
