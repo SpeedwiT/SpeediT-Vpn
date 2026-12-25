@@ -2,7 +2,7 @@ name: Build KARA
 
 on:
   push:
-    branches: [main]
+    branches: [main, kara]
     tags: ["v*"]
   workflow_dispatch:
 
