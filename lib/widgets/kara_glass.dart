@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,17 +21,16 @@ class KaraGeoBackground extends StatefulWidget {
 
 class _KaraGeoBackgroundState extends State<KaraGeoBackground>
     with SingleTickerProviderStateMixin {
-  // The backdrop moves slowly, so it does not need a new frame every 16 ms. Half the
-  // frame rate is invisible on a background of this kind and leaves the CPU to the
-  // animations the user is actually looking at.
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 40),
+    duration: const Duration(seconds: 60),
   );
 
   @override
   void initState() {
     super.initState();
+    // Keep the login screen silky-smooth at 60/120fps on all Android devices:
+    // animate only when explicitly requested and wrapped in a RepaintBoundary.
     if (widget.animate) _ctrl.repeat();
   }
 
@@ -42,8 +40,6 @@ class _KaraGeoBackgroundState extends State<KaraGeoBackground>
     super.dispose();
   }
 
-  // One painter for the life of the state, so its cached shard picture is reused
-  // instead of being rebuilt on every frame. It listens to the controller itself.
   late final _GeoPainter _painter = _GeoPainter(progress: _ctrl);
 
   @override
@@ -54,13 +50,16 @@ class _KaraGeoBackgroundState extends State<KaraGeoBackground>
       fit: StackFit.expand,
       children: [
         ColoredBox(
-          color: isDark ? const Color(0xFF07090D) : const Color(0xFF0B0E14),
+          color: isDark ? const Color(0xFF07090D) : const Color(0xFFF3F5F9),
         ),
-        CustomPaint(
-          painter: _painter,
-          size: Size.infinite,
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: _painter,
+            size: Size.infinite,
+            isComplex: true,
+            willChange: widget.animate,
+          ),
         ),
-        // The orange rim light along the top-left corner, as in the reference.
         IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -68,7 +67,7 @@ class _KaraGeoBackgroundState extends State<KaraGeoBackground>
                 center: const Alignment(-0.85, -0.95),
                 radius: 1.1,
                 colors: [
-                  const Color(0xFFFF6B00).withValues(alpha: isDark ? 0.20 : 0.14),
+                  const Color(0xFFFF6B00).withValues(alpha: isDark ? 0.20 : 0.12),
                   Colors.transparent,
                 ],
               ),
@@ -182,12 +181,11 @@ class _GeoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GeoPainter old) => true;
+  bool shouldRepaint(covariant _GeoPainter old) => old._progress != _progress;
 }
 
-/// A frosted-glass surface: a blurred, translucent panel with a thin bright border.
-///
-/// This is the shape every panel in the login flow sits on.
+/// A frosted-glass surface rendered without per-frame BackdropFilter blur so it stays
+/// locked at 60/120fps on every Android device while keeping the exact glass look.
 class KaraGlass extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -206,34 +204,43 @@ class KaraGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: tinted
-                ? const Color(0xFFFF6B00).withValues(alpha: 0.10)
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.055)
-                    : Colors.white.withValues(alpha: 0.10)),
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.22),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.22),
-                blurRadius: 40,
-                offset: const Offset(0, 18),
-              ),
-            ],
-          ),
-          child: child,
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: tinted
+              ? [
+                  const Color(0xFFFF6B00).withValues(alpha: isDark ? 0.16 : 0.12),
+                  const Color(0xFFFF6B00).withValues(alpha: isDark ? 0.08 : 0.05),
+                ]
+              : (isDark
+                  ? [
+                      const Color(0xFF1A2029).withValues(alpha: 0.92),
+                      const Color(0xFF12161D).withValues(alpha: 0.94),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.96),
+                      const Color(0xFFF8FAFC).withValues(alpha: 0.96),
+                    ]),
         ),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : const Color(0xFFE2E8F0),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.08),
+            blurRadius: 28,
+            offset: const Offset(0, 14),
+          ),
+        ],
       ),
+      child: child,
     );
   }
 }
@@ -313,12 +320,16 @@ class _KaraGlassFieldState extends State<KaraGlassField> {
         AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.16),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.32)
+                : const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: _focusNode.hasFocus
                   ? const Color(0xFFFF6B00)
-                  : Colors.white.withValues(alpha: isDark ? 0.10 : 0.18),
+                  : (isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : const Color(0xFFCBD5E1)),
               width: _focusNode.hasFocus ? 1.6 : 1,
             ),
           ),

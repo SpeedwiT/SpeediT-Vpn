@@ -58,21 +58,20 @@ class _AdminScreenState extends State<AdminScreen> {
       return;
     }
     final app = context.read<AppProvider>();
-    app.api.token = token;
+    app.api.adminToken = token;
     try {
       await app.api.adminStats();
+      await app.setAdminSession(token);
       if (!mounted) return;
       setState(() { _loggedIn = true; _checking = false; });
     } catch (_) {
-      app.api.token = null;
-      await prefs.remove('kara_admin_token');
+      await app.clearAdminSession();
       if (mounted) setState(() { _loggedIn = false; _checking = false; });
     }
   }
 
   Future<void> _onLoggedIn(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('kara_admin_token', token);
+    await context.read<AppProvider>().setAdminSession(token);
     if (mounted) setState(() { _loggedIn = true; _error = null; });
   }
 
@@ -83,9 +82,7 @@ class _AdminScreenState extends State<AdminScreen> {
     } catch (_) {
       // The local session is cleared either way.
     }
-    app.api.token = null;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('kara_admin_token');
+    await app.clearAdminSession();
     if (mounted) setState(() => _loggedIn = false);
   }
 
@@ -154,7 +151,7 @@ class _AdminLoginState extends State<_AdminLogin> {
       );
       final token = (data['token'] ?? data['access_token'] ?? '').toString();
       if (token.isEmpty) throw const KaraApiException(500, 'no_token', 'پاسخ سر معتبر نبود.');
-      app.api.token = token;
+      app.api.adminToken = token;
       await widget.onLoggedIn(token);
       karaToast(context, 'با موفقیت وارد پنل مدیریت شدید.');
     } catch (e) {

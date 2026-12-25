@@ -328,18 +328,10 @@ String _friendlyError(Object error) {
     return Scaffold(
       backgroundColor: c.bg,
       body: KaraGeoBackground(
+        animate: false,
         child: SafeArea(
           child: Stack(
             children: [
-              // The theme switch sits in the top corner, out of the way of the panel.
-              PositionedDirectional(
-                top: 8,
-                end: 14,
-                child: _ThemeToggle(
-                  isDark: isDark,
-                  onTap: () => context.read<AppProvider>().toggleTheme(),
-                ),
-              ),
               SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 64, 20, 28),
                 child: Column(
@@ -347,52 +339,40 @@ String _friendlyError(Object error) {
                     const KaraLogo(size: 86)
                         .animate()
                         .scale(
-                          begin: const Offset(0.82, 0.82),
+                          begin: const Offset(0.88, 0.88),
                           end: const Offset(1, 1),
-                          duration: 700.ms,
-                          curve: Curves.easeOutBack,
+                          duration: 380.ms,
+                          curve: Curves.easeOutCubic,
                         )
-                        .fadeIn(duration: 500.ms),
+                        .fadeIn(duration: 300.ms),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'کارا',
                       style: TextStyle(
                         fontFamily: 'Estedad',
                         fontSize: 34,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
                         letterSpacing: 1,
                       ),
-                    )
-                        .animate()
-                        .fadeIn(delay: 120.ms, duration: 500.ms)
-                        .slideY(begin: 0.2, end: 0),
+                    ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'سوپر اپلیکیشن کارا',
                       style: TextStyle(
                         fontFamily: 'Estedad',
                         fontSize: 12.5,
-                        color: Color(0xFF94A3B8),
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                       ),
-                    )
-                        .animate()
-                        .fadeIn(delay: 220.ms, duration: 500.ms),
+                    ),
                     const SizedBox(height: 26),
                     AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 420),
+                      duration: const Duration(milliseconds: 180),
                       switchInCurve: Curves.easeOutCubic,
-                      transitionBuilder: (child, anim) {
-                        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
-                        return FadeTransition(
-                          opacity: curved,
-                          child: SlideTransition(
-                            position: Tween(begin: const Offset(0, 0.06), end: Offset.zero)
-                                .animate(curved),
-                            child: child,
-                          ),
-                        );
-                      },
+                      transitionBuilder: (child, anim) => FadeTransition(
+                        opacity: anim,
+                        child: child,
+                      ),
                       child: _verified
                           ? _VerifiedSheet(
                               key: const ValueKey('verified'),
@@ -417,7 +397,7 @@ String _friendlyError(Object error) {
                               }),
                             )
                           : _CredentialsPanel(
-                              key: ValueKey(_mode.name),
+                              key: const ValueKey('credentials'),
                               mode: _mode,
                               register: _register,
                               phoneCtrl: _phoneCtrl,
@@ -426,10 +406,13 @@ String _friendlyError(Object error) {
                               nameCtrl: _nameCtrl,
                               loading: _loading,
                               error: _error,
-                              onModeChanged: (m) => setState(() {
-                                _mode = m;
-                                _error = null;
-                              }),
+                              onModeChanged: (m) {
+                                if (_mode == m) return;
+                                setState(() {
+                                  _mode = m;
+                                  _error = null;
+                                });
+                              },
                               onToggleRegister: () => setState(() {
                                 _register = !_register;
                                 _error = null;
@@ -441,6 +424,15 @@ String _friendlyError(Object error) {
                             ),
                     ),
                   ],
+                ),
+              ),
+              // Placed AFTER SingleChildScrollView so taps are never swallowed by the scroll view.
+              PositionedDirectional(
+                top: 8,
+                end: 14,
+                child: _ThemeToggle(
+                  isDark: isDark,
+                  onTap: () => context.read<AppProvider>().toggleTheme(),
                 ),
               ),
             ],
@@ -461,26 +453,38 @@ class _ThemeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: 42,
-        height: 42,
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.07),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white,
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.16)
+                : const Color(0xFFCBD5E1),
+          ),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
         child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 260),
-          transitionBuilder: (child, anim) => RotationTransition(
-            turns: Tween(begin: 0.6, end: 1.0).animate(anim),
-            child: ScaleTransition(scale: anim, child: child),
-          ),
+          duration: const Duration(milliseconds: 180),
           child: Icon(
             isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
             key: ValueKey(isDark),
             size: 19,
-            color: isDark ? const Color(0xFFFFB800) : const Color(0xFF94A3B8),
+            color: isDark ? const Color(0xFFFFB800) : const Color(0xFF334155),
           ),
         ),
       ),
@@ -646,23 +650,31 @@ class _GuestButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         height: 50,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : const Color(0xFFCBD5E1),
+          ),
         ),
-        child: const Text(
+        child: Text(
           'ورود به‌عنوان مهمان',
           style: TextStyle(
             fontFamily: 'Estedad',
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: Colors.white70,
+            color: isDark ? Colors.white70 : const Color(0xFF334155),
           ),
         ),
       ),
@@ -679,13 +691,20 @@ class _ModeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       height: 44,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.26),
+        color: isDark
+            ? Colors.black.withValues(alpha: 0.26)
+            : const Color(0xFFE2E8F0),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : const Color(0xFFCBD5E1),
+        ),
       ),
       child: Row(
         children: [
@@ -722,50 +741,48 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final inactiveColor = isDark ? Colors.white.withValues(alpha: 0.65) : const Color(0xFF475569);
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOut,
-          decoration: BoxDecoration(
-            gradient: active
-                ? const LinearGradient(
-                    colors: [Color(0xFFFF8A3D), Color(0xFFFF6B00)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(11),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: const Color(0xFFFF6B00).withValues(alpha: 0.30),
-                      blurRadius: 14,
-                      offset: const Offset(0, 5),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 15,
-                color: active ? Colors.white : Colors.white.withValues(alpha: 0.55),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Estedad',
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
-                  color: active ? Colors.white : Colors.white.withValues(alpha: 0.60),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(11),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: active
+                  ? const LinearGradient(
+                      colors: [Color(0xFFFF8A3D), Color(0xFFFF6B00)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    )
+                  : null,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 15,
+                  color: active ? Colors.white : inactiveColor,
                 ),
-              ),
-            ],
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Estedad',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                    color: active ? Colors.white : inactiveColor,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -985,27 +1002,35 @@ class _GoogleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         height: 50,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : const Color(0xFFCBD5E1),
+          ),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.g_mobiledata_rounded, size: 26, color: Color(0xFFDB4437)),
-            SizedBox(width: 8),
+            const Icon(Icons.g_mobiledata_rounded, size: 26, color: Color(0xFFDB4437)),
+            const SizedBox(width: 8),
             Text(
               'ورود با گوگل',
               style: TextStyle(
                 fontFamily: 'Estedad',
                 fontSize: 13.5,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
               ),
             ),
           ],
@@ -1025,16 +1050,19 @@ class _LinkLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Estedad',
               fontSize: 12.5,
-              color: Color(0xFF94A3B8),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF94A3B8)
+                  : const Color(0xFF475569),
             ),
           ),
           const SizedBox(width: 6),

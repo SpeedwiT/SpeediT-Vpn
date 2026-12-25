@@ -22,6 +22,7 @@ import 'screens/admin/admin_screen.dart';
 import 'screens/license/license_screen.dart';
 import 'screens/shop/shop_screen.dart';
 import 'screens/shop/my_shop_screen.dart';
+import 'screens/media/media_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -76,6 +77,7 @@ class KaraApp extends StatelessWidget {
         '/license': (_) => const LicenseScreen(),
         '/shop': (_) => const ShopScreen(),
         '/my-shop': (_) => const MyShopScreen(),
+        '/media': (_) => const MediaScreen(),
       },
     );
   }

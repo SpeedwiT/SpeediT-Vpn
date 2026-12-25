@@ -16,6 +16,7 @@ class KaraApiException implements Exception {
 class KaraApiClient {
   final String baseUrl;
   String? token;
+  String? adminToken;
 
   KaraApiClient({required this.baseUrl});
 
@@ -68,7 +69,7 @@ class KaraApiClient {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'phone': phone}),
     );
-    return jsonDecode(res.body);
+    return _decode(res);
   }
 
   Future<Map<String, dynamic>> verifyOtp(String phone, String code) async {
@@ -77,7 +78,7 @@ class KaraApiClient {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'phone': phone, 'code': code}),
     );
-    final data = jsonDecode(res.body);
+    final data = _decode(res);
     if (data['token'] != null) {
       token = data['token'];
     }
@@ -193,32 +194,43 @@ class KaraApiClient {
     }
   }
 
-  Map<String, String> get _headers => {
-    'Content-Type': 'application/json',
-    if (token != null) 'Authorization': 'Bearer $token',
-  };
+  Map<String, String> _headersFor(String path) {
+    final useAdmin = path.startsWith('/api/admin/') &&
+        !path.startsWith('/api/admin/login') &&
+        adminToken != null &&
+        adminToken!.isNotEmpty;
+    final bearer = useAdmin ? adminToken : token;
+    return {
+      'Content-Type': 'application/json',
+      if (bearer != null && bearer.isNotEmpty) 'Authorization': 'Bearer $bearer',
+    };
+  }
 
   Future<Map<String, dynamic>> _get(String path, [Map<String, String>? query]) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
-    final res = await http.get(uri, headers: _headers);
+    final res = await http.get(uri, headers: _headersFor(path));
     return _decode(res);
   }
 
   Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> body) async {
     final res = await http.post(
       Uri.parse('$baseUrl$path'),
-      headers: _headers,
+      headers: _headersFor(path),
       body: jsonEncode(body),
     );
     return _decode(res);
   }
 
   Future<Map<String, dynamic>> _postMultipart(String path, Map<String, String> fields, List<Map<String, dynamic>> files) async {
-    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
-      ..headers.addAll({'Authorization': 'Bearer $token'});
+    final bearer = path.startsWith('/api/admin/') && (adminToken?.isNotEmpty ?? false) ? adminToken : token;
+    final req = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
+    if (bearer != null && bearer.isNotEmpty) {
+      req.headers['Authorization'] = 'Bearer $bearer';
+    }
     fields.forEach((k, v) => req.fields[k] = v);
     for (final f in files) {
-      req.files.add(await http.MultipartFile.fromPath(f['path'] as String, f['field'] as String));
+      // MultipartFile.fromPath signature is (field, filePath)
+      req.files.add(await http.MultipartFile.fromPath(f['field'] as String, f['path'] as String));
     }
     final streamed = await req.send();
     final res = await http.Response.fromStream(streamed);
